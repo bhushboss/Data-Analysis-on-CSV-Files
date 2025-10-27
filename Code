@@ -1,0 +1,79 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import io # Used to simulate reading a CSV file from text
+
+# --- Create Sample Data ---
+# In a real scenario, you would skip this and use:
+# df = pd.read_csv('your_sales_data.csv')
+
+data = """Date,Region,Product,Units,Revenue
+2023-10-01,North,Laptop,5,7500
+2023-10-01,South,Phone,10,8000
+2023-10-02,North,Phone,8,6400
+2023-10-02,West,Laptop,3,4500
+2023-10-03,South,Monitor,7,1750
+2023-10-03,North,Laptop,4,6000
+2023-10-04,West,Phone,6,4800
+2023-10-04,South,Laptop,2,3000
+2023-10-05,North,Monitor,5,1250
+2023-10-05,West,Monitor,3,750
+"""
+
+print("Analysis Started...\n")
+
+# --- 1. Load CSV using Pandas ---
+
+# We use io.StringIO to read the 'data' string as if it were a file
+df = pd.read_csv(io.StringIO(data))
+
+# Optional: Convert Date column to a proper datetime format
+df['Date'] = pd.to_datetime(df['Date'])
+
+print("--- Data Loaded Successfully (First 5 Rows) ---")
+print(df.head())
+print("\n")
+
+
+# --- 2. Use groupby(), sum() ---
+
+# Analysis 1: Get total Revenue for each Product
+print("--- Total Revenue by Product ---")
+product_revenue = df.groupby('Product')['Revenue'].sum().sort_values(ascending=False)
+print(product_revenue)
+print("\n")
+
+# Analysis 2: Get total Units sold in each Region
+print("--- Total Units Sold by Region ---")
+region_units = df.groupby('Region')['Units'].sum().sort_values(ascending=False)
+print(region_units)
+print("\n")
+
+
+# --- 3. Use plot() to create charts ---
+
+print("--- Generating Charts ---")
+
+# Set a style for the plots
+plt.style.use('ggplot')
+
+# Chart 1: Total Revenue by Product (Bar Chart)
+product_revenue.plot(kind='bar', 
+                     figsize=(10, 6),
+                     title='Total Revenue by Product',
+                     xlabel='Product',
+                     ylabel='Total Revenue ($)')
+plt.xticks(rotation=0) # Keep x-axis labels horizontal
+plt.tight_layout() # Adjust layout
+plt.show() # Display the first chart
+
+# Chart 2: Total Units Sold by Region (Pie Chart)
+region_units.plot(kind='pie',
+                  figsize=(7, 7),
+                  title='Percentage of Units Sold by Region',
+                  autopct='%1.1f%%', # Format to one decimal place
+                  startangle=90)
+plt.ylabel('') # Hide the 'Units' y-label for a cleaner look
+plt.axis('equal') # Ensures the pie chart is a circle
+plt.show() # Display the second chart
+
+print("\nAnalysis Complete.")
